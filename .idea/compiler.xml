@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="CompilerConfiguration">
+    <annotationProcessing>
+      <profile default="true" name="Default" enabled="true" />
+      <profile name="Maven default annotation processors profile" enabled="true">
+        <sourceOutputDir name="target/generated-sources/annotations" />
+        <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
+        <outputRelativeToContentRoot value="true" />
+        <module name="smart-community-service" />
+        <module name="smart-community-admin" />
+        <module name="smart-community-auth" />
+        <module name="smart-community-mall" />
+        <module name="smart-community-gateway" />
+        <module name="smart-community-file" />
+        <module name="smart-community-user" />
+        <module name="smart-community-common" />
+      </profile>
+    </annotationProcessing>
+  </component>
+  <component name="JavacSettings">
+    <option name="ADDITIONAL_OPTIONS_OVERRIDE">
+      <module name="smart-community-admin" options="-parameters" />
+      <module name="smart-community-auth" options="-parameters" />
+      <module name="smart-community-common" options="-parameters" />
+      <module name="smart-community-file" options="-parameters" />
+      <module name="smart-community-gateway" options="-parameters" />
+      <module name="smart-community-mall" options="-parameters" />
+      <module name="smart-community-service" options="-parameters" />
+      <module name="smart-community-user" options="-parameters" />
+    </option>
+  </component>
+</project>
