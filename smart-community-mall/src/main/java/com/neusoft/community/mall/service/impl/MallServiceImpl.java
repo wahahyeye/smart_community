@@ -177,6 +177,7 @@ public class MallServiceImpl implements MallService {
 
         BigDecimal totalAmount = BigDecimal.ZERO;
         List<OrderItem> orderItems = new ArrayList<>();
+        Long merchantId = null; // 从商品中获取商家ID
 
         for (Map<String, Object> item : items) {
             Long productId = ((Number) item.get("productId")).longValue();
@@ -187,6 +188,11 @@ public class MallServiceImpl implements MallService {
             }
             if (product.getStock() < quantity) {
                 throw new BusinessException("商品「" + product.getName() + "」库存不足");
+            }
+
+            // 记录所属商家ID
+            if (merchantId == null) {
+                merchantId = product.getMerchantId();
             }
 
             BigDecimal itemTotal = product.getPrice().multiply(BigDecimal.valueOf(quantity));
@@ -209,6 +215,7 @@ public class MallServiceImpl implements MallService {
         Order order = new Order();
         order.setOrderNo(orderNo);
         order.setUserId(userId);
+        order.setMerchantId(merchantId);
         order.setTotalAmount(totalAmount);
         order.setStatus(0); // 待付款
         order.setReceiverName((String) orderData.getOrDefault("receiverName", ""));

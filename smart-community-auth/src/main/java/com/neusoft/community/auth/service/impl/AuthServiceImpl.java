@@ -81,6 +81,41 @@ public class AuthServiceImpl implements AuthService {
         return user;
     }
 
+    @Override
+    public User getUserByUsername(String username) {
+        User user = userMapper.selectByUsername(username);
+        if (user == null) {
+            throw new BusinessException("用户不存在");
+        }
+        return user;
+    }
+
+    @Override
+    @Transactional
+    public User updateUser(Long userId, User data) {
+        User user = userMapper.selectById(userId);
+        if (user == null) {
+            throw new BusinessException("用户不存在");
+        }
+        if (data.getUsername() != null && !data.getUsername().isEmpty()) {
+            user.setUsername(data.getUsername());
+        }
+        if (data.getEmail() != null) {
+            user.setEmail(data.getEmail());
+        }
+        if (data.getPhone() != null) {
+            user.setPhone(data.getPhone());
+        }
+        if (data.getAvatar() != null) {
+            user.setAvatar(data.getAvatar());
+        }
+        if (data.getRealName() != null) {
+            user.setRealName(data.getRealName());
+        }
+        userMapper.updateById(user);
+        return user;
+    }
+
     // ==================== 管理员 ====================
 
     @Override
@@ -109,11 +144,20 @@ public class AuthServiceImpl implements AuthService {
         return admin;
     }
 
+    @Override
+    public Admin getAdminByUsername(String username) {
+        Admin admin = adminMapper.selectByUsername(username);
+        if (admin == null) {
+            throw new BusinessException("管理员不存在");
+        }
+        return admin;
+    }
+
     // ==================== 商家 ====================
 
     @Override
     @Transactional
-    public Merchant registerMerchant(String storeName, String username, String password, String phone, String address) {
+    public Merchant registerMerchant(String storeName, String username, String password, String phone, String address, String description) {
         Merchant exist = merchantMapper.selectByUsername(username);
         if (exist != null) {
             throw new BusinessException("商家用户名已存在");
@@ -125,6 +169,7 @@ public class AuthServiceImpl implements AuthService {
         merchant.setPassword(BCrypt.hashpw(password, BCrypt.gensalt()));
         merchant.setPhone(phone);
         merchant.setAddress(address);
+        merchant.setDescription(description);
         merchant.setStatus(1);
         merchantMapper.insert(merchant);
         return merchant;
@@ -150,6 +195,15 @@ public class AuthServiceImpl implements AuthService {
     @Override
     public Merchant getMerchantById(Long merchantId) {
         Merchant merchant = merchantMapper.selectById(merchantId);
+        if (merchant == null) {
+            throw new BusinessException("商家不存在");
+        }
+        return merchant;
+    }
+
+    @Override
+    public Merchant getMerchantByUsername(String username) {
+        Merchant merchant = merchantMapper.selectByUsername(username);
         if (merchant == null) {
             throw new BusinessException("商家不存在");
         }

@@ -11,10 +11,13 @@ public class FeeConfig {
     @TableId(type = IdType.AUTO)
     private Long id;
     private String feeType;
-    private String feeName;
-    private BigDecimal unitPrice;
+    private String name;
+    private BigDecimal amount;
     private String unit;
+    private String description;
     private Integer status;
     @TableField(fill = FieldFill.INSERT)
     private LocalDateTime createTime;
+    @TableField(fill = FieldFill.INSERT_UPDATE)
+    private LocalDateTime updateTime;
 }

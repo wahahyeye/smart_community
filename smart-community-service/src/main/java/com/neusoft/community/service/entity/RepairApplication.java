@@ -5,20 +5,20 @@ import lombok.Data;
 import java.time.LocalDateTime;
 
 @Data
-@TableName("repair_application")
+@TableName("repair")
 public class RepairApplication {
     @TableId(type = IdType.AUTO)
     private Long id;
     private Long userId;
+    private String repairType;
     private String title;
     private String description;
-    private String images;
-    private String address;
-    private String contactName;
-    private String contactPhone;
+    private String imgUrl;
+    private String phone;
+    private String expectedTime;
     private Integer status;
-    private String handleResult;
-    private String handleImages;
+    private String assignedWorker;
+    private String handleDetail;
     @TableField(fill = FieldFill.INSERT)
     private LocalDateTime createTime;
     @TableField(fill = FieldFill.INSERT_UPDATE)

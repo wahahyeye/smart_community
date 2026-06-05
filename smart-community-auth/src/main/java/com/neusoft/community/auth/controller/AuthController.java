@@ -42,15 +42,32 @@ public class AuthController {
     @NoAuth
     @PostMapping("/user/login")
     public Result<Map<String, Object>> userLogin(@RequestBody Map<String, String> params) {
-        String token = authService.loginUser(params.get("username"), params.get("password"));
+        String username = params.get("username");
+        String password = params.get("password");
+        // 兼容前端可能用 phone 字段传用户名
+        if (username == null || username.isEmpty()) {
+            username = params.get("phone");
+        }
+        String token = authService.loginUser(username, password);
+        User user = authService.getUserByUsername(username);
         Map<String, Object> data = new HashMap<>();
         data.put("token", token);
+        data.put("userId", user.getId());
+        data.put("username", user.getUsername());
+        data.put("phone", user.getPhone());
+        data.put("name", user.getUsername());
         return Result.success("登录成功", data);
     }
 
     @GetMapping("/user/info")
     public Result<User> getUserInfo(@RequestParam("userId") Long userId) {
         return Result.success(authService.getUserById(userId));
+    }
+
+    @PutMapping("/user/info")
+    public Result<User> updateUserInfo(@RequestAttribute("userId") Long userId,
+                                        @RequestBody User data) {
+        return Result.success(authService.updateUser(userId, data));
     }
 
     @PostMapping("/user/change-password")
@@ -65,9 +82,15 @@ public class AuthController {
     @NoAuth
     @PostMapping("/admin/login")
     public Result<Map<String, Object>> adminLogin(@RequestBody Map<String, String> params) {
-        String token = authService.loginAdmin(params.get("username"), params.get("password"));
+        String username = params.get("username");
+        String password = params.get("password");
+        String token = authService.loginAdmin(username, password);
+        Admin admin = authService.getAdminByUsername(username);
         Map<String, Object> data = new HashMap<>();
         data.put("token", token);
+        data.put("adminId", admin.getId());
+        data.put("username", admin.getUsername());
+        data.put("name", admin.getRealName() != null ? admin.getRealName() : admin.getUsername());
         return Result.success("登录成功", data);
     }
 
@@ -86,7 +109,8 @@ public class AuthController {
                 params.get("username"),
                 params.get("password"),
                 params.get("phone"),
-                params.get("address")
+                params.get("address"),
+                params.get("description")
         );
         Map<String, Object> data = new HashMap<>();
         data.put("merchantId", merchant.getId());
@@ -97,9 +121,16 @@ public class AuthController {
     @NoAuth
     @PostMapping("/merchant/login")
     public Result<Map<String, Object>> merchantLogin(@RequestBody Map<String, String> params) {
-        String token = authService.loginMerchant(params.get("username"), params.get("password"));
+        String username = params.get("username");
+        String password = params.get("password");
+        String token = authService.loginMerchant(username, password);
+        Merchant merchant = authService.getMerchantByUsername(username);
         Map<String, Object> data = new HashMap<>();
         data.put("token", token);
+        data.put("merchantId", merchant.getId());
+        data.put("id", merchant.getId());
+        data.put("username", merchant.getUsername());
+        data.put("name", merchant.getStoreName());
         return Result.success("登录成功", data);
     }
 

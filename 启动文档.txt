@@ -1,0 +1,15 @@
+1，启动nacos:
+# Windows CMD / PowerShell (进入 nacos/bin 目录)
+startup.cmd -m standalone
+
+
+2，关闭nacos:
+(进入 nacos/bin 目录)
+shutdown.cmd
+
+
+1,启动minio:
+C:\Users\jick1\Minio\bin目录下
+minio server C:\Users\jick1\Minio\data --console-address ":9001"
+
+2，直接关闭minio :ctrl+c

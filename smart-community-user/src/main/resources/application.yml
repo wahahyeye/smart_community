@@ -2,6 +2,9 @@ server:
   port: 8082
 
 spring:
+  config:
+    import:
+      - optional:nacos:smart-community-user.yaml?group=DEFAULT_GROUP&serverAddr=localhost:8848
   application:
     name: smart-community-user
   cloud:

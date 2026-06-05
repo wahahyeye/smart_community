@@ -2,6 +2,9 @@ server:
   port: 8085
 
 spring:
+  config:
+    import:
+      - optional:nacos:smart-community-admin.yaml?group=DEFAULT_GROUP&serverAddr=localhost:8848
   application:
     name: smart-community-admin
   cloud:
@@ -11,6 +14,17 @@ spring:
       config:
         server-addr: localhost:8848
         file-extension: yaml
+
+  datasource:
+    url: jdbc:mysql://localhost:3306/auth_db?useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+    username: root
+    password: root
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  mybatis-plus:
+    mapper-locations: classpath:mapper/*.xml
+    configuration:
+      map-underscore-to-camel-case: true
   data:
     redis:
       host: localhost

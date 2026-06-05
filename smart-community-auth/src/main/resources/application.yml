@@ -4,6 +4,9 @@ server:
 spring:
   application:
     name: smart-community-auth
+  config:
+      import:
+        - optional:nacos:smart-community-auth.yaml?group=DEFAULT_GROUP&serverAddr=localhost:8848
   cloud:
     nacos:
       discovery:

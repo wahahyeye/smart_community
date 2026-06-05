@@ -26,28 +26,15 @@ public class AdminDashboardController {
     @GetMapping("/dashboard")
     public Result<Map<String, Object>> dashboard() {
         Map<String, Object> data = new LinkedHashMap<>();
-        data.put("title", "智慧社区管理后台");
-        data.put("version", "2.0.0");
-
-        // 待处理事项统计（需要通过 Feign 调用各服务获取）
-        Map<String, Object> pendingStats = new HashMap<>();
-        pendingStats.put("pendingRepairs", 0);
-        pendingStats.put("pendingComplaints", 0);
-        pendingStats.put("pendingParkApps", 0);
-        pendingStats.put("pendingVisitors", 0);
-        data.put("pendingStats", pendingStats);
-
-        // 概览数据
-        Map<String, Object> overview = new HashMap<>();
-        overview.put("totalUsers", 0);
-        overview.put("totalOrders", 0);
-        overview.put("totalRevenue", 0);
-        overview.put("todayVisitors", 0);
-        data.put("overview", overview);
-
-        // 最近公告
-        data.put("recentNotices", new Object[]{});
-
+        // 前端管理首页期望的扁平结构
+        data.put("pendingRepairs", 0);
+        data.put("pendingComplaints", 0);
+        data.put("pendingParkApps", 0);
+        data.put("pendingVisitors", 0);
+        data.put("totalUsers", 0);
+        data.put("totalOrders", 0);
+        data.put("totalRevenue", 0);
+        data.put("todayVisitors", 0);
         return Result.success(data);
     }
 

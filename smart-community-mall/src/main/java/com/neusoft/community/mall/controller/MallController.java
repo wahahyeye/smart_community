@@ -40,7 +40,8 @@ public class MallController {
     }
 
     @PostMapping("/product/create")
-    public Result<Product> createProduct(@RequestBody Product product) {
+    public Result<Product> createProduct(@RequestAttribute("userId") Long merchantId, @RequestBody Product product) {
+        product.setMerchantId(merchantId);
         return Result.success(mallService.createProduct(product));
     }
 

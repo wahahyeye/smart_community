@@ -11,11 +11,8 @@ public class Complaint {
     private Long id;
     private Long userId;
     private String content;
-    private String images;
-    private Integer status;
+    private Integer isHandled;
     private String handleResult;
     @TableField(fill = FieldFill.INSERT)
     private LocalDateTime createTime;
-    @TableField(fill = FieldFill.INSERT_UPDATE)
-    private LocalDateTime updateTime;
 }
