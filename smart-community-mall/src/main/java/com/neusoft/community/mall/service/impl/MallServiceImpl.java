@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.neusoft.community.common.PageResult;
 import com.neusoft.community.common.Result;
 import com.neusoft.community.common.exception.BusinessException;
+import com.neusoft.community.common.feign.UserFeignClient;
 import com.neusoft.community.mall.entity.*;
 import com.neusoft.community.mall.mapper.*;
 import com.neusoft.community.mall.service.MallService;
@@ -29,6 +30,7 @@ public class MallServiceImpl implements MallService {
     private final CartMapper cartMapper;
     private final OrderMapper orderMapper;
     private final OrderItemMapper orderItemMapper;
+    private final UserFeignClient userFeignClient;
 
     // ==================== 商品 ====================
 
@@ -289,6 +291,25 @@ public class MallServiceImpl implements MallService {
         Order order = orderMapper.selectById(orderId);
         if (order == null) throw new BusinessException("订单不存在");
         if (order.getStatus() != 0) throw new BusinessException("订单状态不允许支付");
+
+        // 钱包扣款
+        Map<String, Object> deductParams = new HashMap<>();
+        deductParams.put("userId", order.getUserId());
+        deductParams.put("amount", order.getTotalAmount());
+        try {
+            Result<?> deductResult = userFeignClient.deduct(deductParams);
+            if (deductResult == null || deductResult.getCode() != 200) {
+                String errMsg = deductResult != null ? deductResult.getMessage() : "钱包扣款失败";
+                throw new BusinessException(errMsg);
+            }
+        } catch (BusinessException e) {
+            throw e;
+        } catch (Exception e) {
+            log.error("订单支付扣款异常: orderId={}, userId={}, amount={}", orderId, order.getUserId(), order.getTotalAmount(), e);
+            throw new BusinessException("支付失败：" + e.getMessage());
+        }
+
+        order.setPayMethod("wallet");
         order.setStatus(1); // 已付款/待发货
         orderMapper.updateById(order);
         return Result.success("支付成功");

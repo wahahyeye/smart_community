@@ -63,6 +63,7 @@ public class AuthGlobalFilter implements GlobalFilter, Ordered {
             "/api/community/park/list",
             "/api/community/park/available",
             "/api/community/fee/config",
+            "/api/user/wallet/deduct",
             "/doc.html",
             "/swagger-ui/**",
             "/webjars/**",

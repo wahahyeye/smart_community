@@ -15,6 +15,7 @@ public class Order {
     private Long merchantId;
     private BigDecimal totalAmount;
     private Integer status;
+    private String payMethod;
     private String receiverName;
     private String receiverPhone;
     private String receiverAddress;

@@ -14,6 +14,8 @@ public class PropertyPayment {
     private Long feeConfigId;
     private BigDecimal amount;
     private Integer status;
+    private String payMethod;
+    private String note;
     private String payTime;
     @TableField(fill = FieldFill.INSERT)
     private LocalDateTime createTime;
