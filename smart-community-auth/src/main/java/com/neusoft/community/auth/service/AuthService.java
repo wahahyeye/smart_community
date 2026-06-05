@@ -1,5 +1,7 @@
 package com.neusoft.community.auth.service;
 
+import java.util.List;
+
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.neusoft.community.auth.entity.Admin;
 import com.neusoft.community.auth.entity.Merchant;
@@ -27,6 +29,7 @@ public interface AuthService {
     String loginMerchant(String username, String password);
     Merchant getMerchantById(Long merchantId);
     Merchant getMerchantByUsername(String username);
+    List<Merchant> getAllMerchants();
 
     // ========== 通用 ==========
     void logout(String token);

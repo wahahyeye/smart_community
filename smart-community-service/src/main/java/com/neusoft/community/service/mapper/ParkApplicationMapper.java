@@ -8,8 +8,8 @@ import java.util.List;
 
 @Mapper
 public interface ParkApplicationMapper extends BaseMapper<ParkApplication> {
-    @Select("SELECT * FROM parking_application WHERE user_id = #{userId} ORDER BY apply_time DESC")
+    @Select("SELECT * FROM park_application WHERE user_id = #{userId} ORDER BY create_time DESC")
     List<ParkApplication> selectByUserId(Long userId);
-    @Select("SELECT * FROM parking_application WHERE status = 0 ORDER BY apply_time DESC")
+    @Select("SELECT * FROM park_application WHERE status = 0 ORDER BY create_time DESC")
     List<ParkApplication> selectPending();
 }

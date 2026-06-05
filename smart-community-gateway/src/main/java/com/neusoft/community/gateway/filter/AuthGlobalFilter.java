@@ -55,6 +55,7 @@ public class AuthGlobalFilter implements GlobalFilter, Ordered {
             "/api/auth/admin/login",
             "/api/auth/merchant/login",
             "/api/auth/merchant/register",
+            "/api/auth/merchant/list",
             "/api/mall/product/list",
             "/api/mall/product/detail/**",
             "/api/mall/category/list",

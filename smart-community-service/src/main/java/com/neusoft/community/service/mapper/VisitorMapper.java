@@ -10,6 +10,6 @@ import java.util.List;
 public interface VisitorMapper extends BaseMapper<Visitor> {
     @Select("SELECT * FROM visitor ORDER BY id DESC")
     List<Visitor> selectAllVisitors();
-    @Select("SELECT * FROM visitor WHERE related_user = #{relatedUser} ORDER BY id DESC")
-    List<Visitor> selectByRelatedUser(Long relatedUser);
+    @Select("SELECT * FROM visitor WHERE user_id = #{userId} ORDER BY id DESC")
+    List<Visitor> selectByUserId(Long userId);
 }

@@ -8,6 +8,6 @@ import java.util.List;
 
 @Mapper
 public interface ParkSpaceMapper extends BaseMapper<ParkSpace> {
-    @Select("SELECT * FROM parking_space WHERE status = '0'")
+    @Select("SELECT * FROM park_space WHERE status = 0")
     List<ParkSpace> selectAvailable();
 }

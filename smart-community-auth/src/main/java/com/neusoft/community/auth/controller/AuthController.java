@@ -10,6 +10,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -137,6 +138,12 @@ public class AuthController {
     @GetMapping("/merchant/info")
     public Result<Merchant> getMerchantInfo(@RequestParam("merchantId") Long merchantId) {
         return Result.success(authService.getMerchantById(merchantId));
+    }
+
+    @NoAuth
+    @GetMapping("/merchant/list")
+    public Result<List<Merchant>> getMerchantList() {
+        return Result.success(authService.getAllMerchants());
     }
 
     // ==================== 通用 ====================

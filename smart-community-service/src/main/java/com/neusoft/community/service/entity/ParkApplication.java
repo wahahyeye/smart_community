@@ -5,14 +5,19 @@ import lombok.Data;
 import java.time.LocalDateTime;
 
 @Data
-@TableName("parking_application")
+@TableName("park_application")
 public class ParkApplication {
     @TableId(type = IdType.AUTO)
     private Long id;
     private Long userId;
-    private String spaceNumber;
-    private String carNumber;
-    private String status;
+    private Long parkSpaceId;
+    private String plateNumber;
+    private String applicantName;
+    private String applicantPhone;
+    private Integer status;
+    private String reason;
     @TableField(fill = FieldFill.INSERT)
-    private LocalDateTime applyTime;
+    private LocalDateTime createTime;
+    @TableField(fill = FieldFill.INSERT_UPDATE)
+    private LocalDateTime updateTime;
 }

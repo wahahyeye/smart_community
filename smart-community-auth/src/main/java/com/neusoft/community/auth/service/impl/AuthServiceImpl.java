@@ -1,5 +1,7 @@
 package com.neusoft.community.auth.service.impl;
 
+import java.util.List;
+
 import com.neusoft.community.auth.entity.Admin;
 import com.neusoft.community.auth.entity.Merchant;
 import com.neusoft.community.auth.entity.User;
@@ -208,6 +210,11 @@ public class AuthServiceImpl implements AuthService {
             throw new BusinessException("商家不存在");
         }
         return merchant;
+    }
+
+    @Override
+    public List<Merchant> getAllMerchants() {
+        return merchantMapper.selectList(null);
     }
 
     // ==================== 通用 ====================

@@ -11,13 +11,10 @@ public class PropertyPayment {
     @TableId(type = IdType.AUTO)
     private Long id;
     private Long userId;
+    private Long feeConfigId;
     private BigDecimal amount;
-    private String type;
-    private String status;
-    private String payMethod;
-    private String note;
+    private Integer status;
+    private String payTime;
     @TableField(fill = FieldFill.INSERT)
     private LocalDateTime createTime;
-    @TableField(fill = FieldFill.INSERT_UPDATE)
-    private LocalDateTime updateTime;
 }
