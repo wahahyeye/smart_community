@@ -1,0 +1,87 @@
+server:
+  port: 8080
+
+spring:
+  config:
+      import: nacos:localhost:8848
+  application:
+    name: smart-community-gateway
+  cloud:
+    nacos:
+      discovery:
+        server-addr: localhost:8848
+        namespace: public
+      config:
+#        server-addr: localhost:8848
+        file-extension: yaml
+    gateway:
+      discovery:
+        locator:
+          enabled: true
+          lower-case-service-id: true
+      routes:
+        # ========== 认证服务 ==========
+        - id: auth-service
+          uri: lb://smart-community-auth
+          predicates:
+            - Path=/api/auth/**
+          filters:
+            - StripPrefix=1
+
+        # ========== 用户服务 ==========
+        - id: user-service
+          uri: lb://smart-community-user
+          predicates:
+            - Path=/api/user/**
+          filters:
+            - StripPrefix=1
+
+        # ========== 商城服务 ==========
+        - id: mall-service
+          uri: lb://smart-community-mall
+          predicates:
+            - Path=/api/mall/**
+          filters:
+            - StripPrefix=1
+
+        # ========== 社区服务 ==========
+        - id: community-service
+          uri: lb://smart-community-service
+          predicates:
+            - Path=/api/community/**
+          filters:
+            - StripPrefix=1
+
+        # ========== 管理服务 ==========
+        - id: admin-service
+          uri: lb://smart-community-admin
+          predicates:
+            - Path=/api/admin/**
+          filters:
+            - StripPrefix=1
+
+        # ========== 文件服务 ==========
+        - id: file-service
+          uri: lb://smart-community-file
+          predicates:
+            - Path=/api/file/**
+          filters:
+            - StripPrefix=1
+
+# JWT 配置
+jwt:
+  secret: YWJjZGVmZ2hpamtsbW5vcHFyc3R1dnd4eXoxMjM0NTY3ODkwYWJjZGVmZw==
+  expiration: 86400000
+
+# Redis 配置
+spring.data.redis:
+  host: localhost
+  port: 6379
+  password:
+  database: 0
+  timeout: 5000ms
+  lettuce:
+    pool:
+      max-active: 8
+      max-idle: 8
+      min-idle: 0
