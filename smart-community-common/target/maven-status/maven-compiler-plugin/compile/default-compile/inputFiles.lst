@@ -1,0 +1,16 @@
+C:\Users\jick1\Desktop\2\10-27-course-design-master\smart-community-cloud\smart-community-common\src\main\java\com\neusoft\community\common\annotation\NoAuth.java
+C:\Users\jick1\Desktop\2\10-27-course-design-master\smart-community-cloud\smart-community-common\src\main\java\com\neusoft\community\common\config\Knife4jConfig.java
+C:\Users\jick1\Desktop\2\10-27-course-design-master\smart-community-cloud\smart-community-common\src\main\java\com\neusoft\community\common\config\MinioConfig.java
+C:\Users\jick1\Desktop\2\10-27-course-design-master\smart-community-cloud\smart-community-common\src\main\java\com\neusoft\community\common\config\MybatisPlusConfig.java
+C:\Users\jick1\Desktop\2\10-27-course-design-master\smart-community-cloud\smart-community-common\src\main\java\com\neusoft\community\common\config\RedisConfig.java
+C:\Users\jick1\Desktop\2\10-27-course-design-master\smart-community-cloud\smart-community-common\src\main\java\com\neusoft\community\common\exception\BusinessException.java
+C:\Users\jick1\Desktop\2\10-27-course-design-master\smart-community-cloud\smart-community-common\src\main\java\com\neusoft\community\common\exception\GlobalExceptionHandler.java
+C:\Users\jick1\Desktop\2\10-27-course-design-master\smart-community-cloud\smart-community-common\src\main\java\com\neusoft\community\common\feign\AuthFeignClient.java
+C:\Users\jick1\Desktop\2\10-27-course-design-master\smart-community-cloud\smart-community-common\src\main\java\com\neusoft\community\common\feign\FileFeignClient.java
+C:\Users\jick1\Desktop\2\10-27-course-design-master\smart-community-cloud\smart-community-common\src\main\java\com\neusoft\community\common\interceptor\AuthInterceptor.java
+C:\Users\jick1\Desktop\2\10-27-course-design-master\smart-community-cloud\smart-community-common\src\main\java\com\neusoft\community\common\PageResult.java
+C:\Users\jick1\Desktop\2\10-27-course-design-master\smart-community-cloud\smart-community-common\src\main\java\com\neusoft\community\common\Result.java
+C:\Users\jick1\Desktop\2\10-27-course-design-master\smart-community-cloud\smart-community-common\src\main\java\com\neusoft\community\common\util\ExcelExportUtil.java
+C:\Users\jick1\Desktop\2\10-27-course-design-master\smart-community-cloud\smart-community-common\src\main\java\com\neusoft\community\common\util\JwtUtil.java
+C:\Users\jick1\Desktop\2\10-27-course-design-master\smart-community-cloud\smart-community-common\src\main\java\com\neusoft\community\common\util\MinioUtil.java
+C:\Users\jick1\Desktop\2\10-27-course-design-master\smart-community-cloud\smart-community-common\src\main\java\com\neusoft\community\common\util\TokenService.java
