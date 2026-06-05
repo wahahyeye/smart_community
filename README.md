@@ -1,75 +1,156 @@
-<header>
+# 东软智慧社区平台 - 分布式微服务架构 v2.0.0
 
-<!--
-  <<< Author notes: Course header >>>
-  Include a 1280×640 image, course title in sentence case, and a concise description in emphasis.
-  In your repository settings: enable template repository, add your 1280×640 social image, auto delete head branches.
-  Add your open source license, GitHub uses MIT license.
--->
+## 项目结构
 
-# Introduction to GitHub
+```
+smart-community-cloud/
+├── pom.xml                          # 父 POM (Spring Cloud + Alibaba 依赖管理)
+│
+├── smart-community-common/          # 公共模块
+│   └── src/.../common/
+│       ├── Result.java              # 统一响应封装
+│       ├── PageResult.java          # 分页响应
+│       ├── annotation/NoAuth.java   # 免认证注解
+│       ├── config/                  # MyBatisPlus, Redis, MinIO, Knife4j
+│       ├── exception/               # BusinessException, GlobalExceptionHandler
+│       ├── interceptor/             # AuthInterceptor
+│       ├── util/                    # JwtUtil, TokenService, MinioUtil, ExcelExportUtil
+│       └── feign/                   # AuthFeignClient, FileFeignClient (服务间调用)
+│
+├── smart-community-gateway/         # 网关 :8080
+│       Spring Cloud Gateway + Nacos + Sentinel + JWT 认证
+│
+├── smart-community-auth/            # 认证服务 :8081
+│       用户/管理员/商家 注册登录、Token 签发
+│       数据库: auth_db
+│
+├── smart-community-user/            # 用户服务 :8082
+│       用户信息管理、钱包管理
+│       数据库: user_db
+│
+├── smart-community-mall/            # 商城服务 :8083
+│       商品管理、分类、购物车、订单
+│       数据库: mall_db
+│
+├── smart-community-service/         # 社区服务 :8084
+│       公告、车位、报修、投诉、物业缴费、访客
+│       数据库: community_db
+│
+├── smart-community-admin/           # 管理服务 :8085
+│       仪表盘统计、聚合查询、审批编排
+│
+└── smart-community-file/            # 文件服务 :8086
+        文件上传/下载/删除 (MinIO)
+```
 
-_Get started using GitHub in less than an hour._
+## 技术栈
 
-</header>
+| 组件 | 版本 / 方案 |
+|------|-------------|
+| Spring Boot | 3.5.6 |
+| Spring Cloud | 2024.0.0 |
+| Spring Cloud Alibaba | 2023.0.1.0 |
+| Nacos | 注册中心 + 配置中心 (:8848) |
+| Spring Cloud Gateway | API 网关 (:8080) |
+| OpenFeign + LoadBalancer | 服务间调用 |
+| Sentinel | 限流熔断 |
+| MyBatis Plus | 3.5.6 |
+| MySQL | 8.0+ (4 个独立数据库) |
+| Redis | 缓存 + 分布式 Token |
+| MinIO | 对象存储 |
+| Knife4j | API 文档 |
 
-<!--
-  <<< Author notes: Step 1 >>>
-  Choose 3-5 steps for your course.
-  The first step is always the hardest, so pick something easy!
-  Link to docs.github.com for further explanations.
-  Encourage users to open new tabs for steps!
--->
+## 启动前准备
 
-## Step 1: Create a branch
+### 1. 启动基础设施
+```bash
+# Nacos
+startup.cmd -m standalone
 
-_Welcome to "Introduction to GitHub"! :wave:_
+# MySQL (确保 4 个数据库已创建)
+# 执行 init-databases.sql
 
-**What is GitHub?**: GitHub is a collaboration platform that uses _[Git](https://docs.github.com/get-started/quickstart/github-glossary#git)_ for versioning. GitHub is a popular place to share and contribute to [open-source](https://docs.github.com/get-started/quickstart/github-glossary#open-source) software.
-<br>:tv: [Video: What is GitHub?](https://www.youtube.com/watch?v=pBy1zgt0XPc)
+# Redis
+redis-server
 
-**What is a repository?**: A _[repository](https://docs.github.com/get-started/quickstart/github-glossary#repository)_ is a project containing files and folders. A repository tracks versions of files and folders. For more information, see "[About repositories](https://docs.github.com/en/repositories/creating-and-managing-repositories/about-repositories)" from GitHub Docs.
+# MinIO
+minio server D:/minio-data --console-address :9001
+```
 
-**What is a branch?**: A _[branch](https://docs.github.com/en/get-started/quickstart/github-glossary#branch)_ is a parallel version of your repository. By default, your repository has one branch named `main` and it is considered to be the definitive branch. Creating additional branches allows you to copy the `main` branch of your repository and safely make any changes without disrupting the main project. Many people use branches to work on specific features without affecting any other parts of the project.
+### 2. 初始化数据库
+```bash
+mysql -u root -p < init-databases.sql
+```
 
-Branches allow you to separate your work from the `main` branch. In other words, everyone's work is safe while you contribute. For more information, see "[About branches](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/about-branches)".
+### 3. 编译项目
+```bash
+cd smart-community-cloud
+mvn clean install -DskipTests
+```
 
-**What is a profile README?**: A _[profile README](https://docs.github.com/account-and-profile/setting-up-and-managing-your-github-profile/customizing-your-profile/managing-your-profile-readme)_ is essentially an "About me" section on your GitHub profile where you can share information about yourself with the community on GitHub.com. GitHub shows your profile README at the top of your profile page. For more information, see "[Managing your profile README](https://docs.github.com/en/account-and-profile/setting-up-and-managing-your-github-profile/customizing-your-profile/managing-your-profile-readme)".
+### 4. 启动服务 (按顺序)
+```bash
+# 1. 公共模块
+cd smart-community-common && mvn install -DskipTests
 
-![profile-readme-example](/images/profile-readme-example.png)
+# 2. 网关
+cd smart-community-gateway && mvn spring-boot:run
 
-### :keyboard: Activity: Your first branch
+# 3. 业务服务 (可任意顺序)
+cd smart-community-auth && mvn spring-boot:run      # :8081
+cd smart-community-user && mvn spring-boot:run      # :8082
+cd smart-community-mall && mvn spring-boot:run      # :8083
+cd smart-community-service && mvn spring-boot:run   # :8084
+cd smart-community-admin && mvn spring-boot:run     # :8085
+cd smart-community-file && mvn spring-boot:run      # :8086
+```
 
-1. Open a new browser tab and navigate to your newly made repository. Then, work on the steps in your second tab while you read the instructions in this tab.
-2. Navigate to the **< > Code** tab in the header menu of your repository.
+## 请求路径（通过网关 :8080）
 
-   ![code-tab](/images/code-tab.png)
+| 前缀 | 目标服务 | 说明 |
+|------|----------|------|
+| `/api/auth/**` | auth-service | 认证登录 |
+| `/api/user/**` | user-service | 用户信息 |
+| `/api/mall/**` | mall-service | 商城 |
+| `/api/community/**` | community-service | 社区服务 |
+| `/api/admin/**` | admin-service | 管理后台 |
+| `/api/file/**` | file-service | 文件 |
 
-3. Click on the **main** branch drop-down.
+## API 示例
 
-   ![main-branch-dropdown](/images/main-branch-dropdown.png)
+```bash
+# 用户注册
+curl -X POST http://localhost:8080/api/auth/user/register \
+  -H "Content-Type: application/json" \
+  -d '{"username":"test","password":"123456","phone":"13800138000","email":"test@test.com"}'
 
-4. In the field, name your branch `my-first-branch`. In this case, the name must be `my-first-branch` to trigger the course workflow.
-5. Click **Create branch: my-first-branch** to create your branch.
+# 用户登录
+curl -X POST http://localhost:8080/api/auth/user/login \
+  -H "Content-Type: application/json" \
+  -d '{"username":"test","password":"123456"}'
 
-   ![create-branch-button](/images/create-branch-button.png)
+# 查看商品列表（无需 Token，白名单）
+curl http://localhost:8080/api/mall/product/list?page=1&size=10
 
-   The branch will automatically switch to the one you have just created.
-   The **main** branch drop-down bar will reflect your new branch and display the new branch name.
+# 查看公告（无需 Token，白名单）
+curl http://localhost:8080/api/community/notice/list
+```
 
-6. Wait about 20 seconds then refresh this page (the one you're following instructions from). [GitHub Actions](https://docs.github.com/en/actions) will automatically update to the next step.
+## 与单体版本的对应关系
 
-<footer>
-
-<!--
-  <<< Author notes: Footer >>>
-  Add a link to get support, GitHub status page, code of conduct, license link.
--->
-
----
-
-Get help: [Post in our discussion board](https://github.com/orgs/skills/discussions/categories/introduction-to-github) &bull; [Review the GitHub status page](https://www.githubstatus.com/)
-
-&copy; 2023 GitHub &bull; [Code of Conduct](https://www.contributor-covenant.org/version/2/1/code_of_conduct/code_of_conduct.md) &bull; [MIT License](https://gh.io/mit)
-
-</footer>
+| 单体 (Backend-java) | 分布式 (smart-community-cloud) |
+|---------------------|-------------------------------|
+| UserController (注册/登录) | auth/controller/AuthController |
+| UserController (信息) | user/controller/UserController |
+| CartController | mall/controller/MallController |
+| OrderController | mall/controller/MallController |
+| Product 相关 | mall/controller/MallController |
+| UserProductController | mall/controller/MallController |
+| UserNoticeController / AdminNoticeController | service/controller/CommunityController |
+| ParkSpace 相关 | service/controller/CommunityController |
+| Repair 相关 | service/controller/CommunityController |
+| Complaint 相关 | service/controller/CommunityController |
+| FeeConfig / Payment | service/controller/CommunityController |
+| Visitor 相关 | service/controller/CommunityController |
+| AdminDashboardController | admin/controller/AdminDashboardController |
+| UploadController | file/controller/FileController |
