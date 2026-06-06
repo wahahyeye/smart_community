@@ -72,6 +72,39 @@ public class CommunityController {
         return Result.success(stats);
     }
 
+    /** 管理端仪表盘 - 待处理事项统计 */
+    @NoAuth
+    @GetMapping("/dashboard/stats/admin")
+    public Result<Map<String, Object>> adminDashboardStats() {
+        Map<String, Object> stats = new HashMap<>();
+
+        // 访客待审批数（status=0 未到访）
+        List<Visitor> allVisitors = visitorMapper.selectAllVisitors();
+        long pendingVisitors = 0;
+        if (allVisitors != null) {
+            pendingVisitors = allVisitors.stream().filter(v -> v.getStatus() != null && v.getStatus() == 0).count();
+        }
+        stats.put("pendingVisitors", pendingVisitors);
+
+        // 投诉待处理数（status=0）
+        List<Complaint> allComplaints = complaintMapper.selectList(null);
+        long pendingComplaints = 0;
+        if (allComplaints != null) {
+            pendingComplaints = allComplaints.stream().filter(c -> c.getStatus() != null && c.getStatus() == 0).count();
+        }
+        stats.put("pendingComplaints", pendingComplaints);
+
+        // 报修待处理数（status=0）
+        List<RepairApplication> pendingRepairs = repairMapper.selectPending();
+        stats.put("pendingRepairs", pendingRepairs != null ? pendingRepairs.size() : 0);
+
+        // 车位申请待审批数（status=0）
+        List<ParkApplication> pendingParkApps = parkAppMapper.selectPending();
+        stats.put("pendingParkApps", pendingParkApps != null ? pendingParkApps.size() : 0);
+
+        return Result.success(stats);
+    }
+
     // ============ 公告 ============
     @NoAuth @GetMapping("/notice/list")
     public Result<List<Notice>> listNotice() { return Result.success(noticeMapper.selectPublished()); }
@@ -120,6 +153,10 @@ public class CommunityController {
 
     @GetMapping("/park/pending")
     public Result<List<ParkApplication>> pendingParkApps() { return Result.success(parkAppMapper.selectPending()); }
+
+    /** 管理员查看所有车位申请（含全部状态） */
+    @GetMapping("/park/applications")
+    public Result<List<ParkApplication>> allParkApps() { return Result.success(parkAppMapper.selectList(null)); }
 
     @PutMapping("/park/approve/{id}")
     public Result<String> approvePark(@PathVariable Long id, @RequestBody Map<String, Object> data) {
@@ -316,6 +353,79 @@ public class CommunityController {
 
         paymentMapper.insert(payment);
         return Result.success("缴费成功");
+    }
+
+    /**
+     * 一键缴纳全部费用：一次性扣款 + 批量创建缴费记录
+     */
+    @PostMapping("/payment/payAll")
+    public Result<String> payAllFees(@RequestAttribute("userId") Long userId, @RequestBody Map<String, Object> data) {
+        String method = data.get("method") != null ? data.get("method").toString() : "wallet";
+        @SuppressWarnings("unchecked")
+        List<Map<String, Object>> fees = (List<Map<String, Object>>) data.get("fees");
+        if (fees == null || fees.isEmpty()) {
+            return Result.fail("请选择要缴纳的费用");
+        }
+
+        // 计算总金额
+        BigDecimal totalAmount = BigDecimal.ZERO;
+        for (Map<String, Object> fee : fees) {
+            totalAmount = totalAmount.add(new BigDecimal(fee.get("amount").toString()));
+        }
+
+        // 钱包支付：一次性扣款
+        if ("wallet".equals(method)) {
+            Map<String, Object> deductParams = new HashMap<>();
+            deductParams.put("userId", userId);
+            deductParams.put("amount", totalAmount);
+            try {
+                Result<?> deductResult = userFeignClient.deduct(deductParams);
+                if (deductResult == null || deductResult.getCode() != 200) {
+                    String errMsg = deductResult != null ? deductResult.getMessage() : "钱包扣款失败";
+                    return Result.fail(errMsg);
+                }
+            } catch (Exception e) {
+                log.error("批量缴费-钱包扣款异常: userId={}, totalAmount={}", userId, totalAmount, e);
+                return Result.fail("钱包扣款失败：" + e.getMessage());
+            }
+        }
+
+        // 批量创建缴费记录
+        List<FeeConfig> configs = feeConfigMapper.selectActive();
+        String now = java.time.LocalDateTime.now()
+                .format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
+        int count = 0;
+
+        for (Map<String, Object> fee : fees) {
+            String feeType = fee.get("type") != null ? fee.get("type").toString() : null;
+            BigDecimal amount = new BigDecimal(fee.get("amount").toString());
+
+            // 匹配费用配置
+            Long feeConfigId = null;
+            Object fid = fee.get("feeConfigId");
+            if (fid != null) {
+                feeConfigId = ((Number) fid).longValue();
+            } else if (feeType != null) {
+                FeeConfig matched = configs.stream()
+                        .filter(f -> f.getFeeType() != null && f.getFeeType().equalsIgnoreCase(feeType))
+                        .findFirst().orElse(null);
+                if (matched != null) feeConfigId = matched.getId();
+            }
+
+            PropertyPayment payment = new PropertyPayment();
+            payment.setUserId(userId);
+            payment.setFeeConfigId(feeConfigId);
+            payment.setAmount(amount);
+            payment.setPayMethod(method);
+            payment.setStatus(1);
+            payment.setPayTime(now);
+            payment.setNote("一键缴费");
+
+            paymentMapper.insert(payment);
+            count++;
+        }
+
+        return Result.success("成功缴纳 " + count + " 项费用，合计 ¥" + totalAmount);
     }
 
     @GetMapping("/payment/my")

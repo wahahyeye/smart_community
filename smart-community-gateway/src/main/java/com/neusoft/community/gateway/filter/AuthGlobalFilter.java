@@ -64,6 +64,8 @@ public class AuthGlobalFilter implements GlobalFilter, Ordered {
             "/api/community/park/available",
             "/api/community/fee/config",
             "/api/user/wallet/deduct",
+            "/api/file/render/**",
+            "/api/file/download/**",
             "/doc.html",
             "/swagger-ui/**",
             "/webjars/**",
@@ -93,6 +95,12 @@ public class AuthGlobalFilter implements GlobalFilter, Ordered {
         TokenInfo tokenInfo = validateAndGetInfo(token);
         if (tokenInfo == null) {
             return unauthorized(exchange, "令牌无效或已过期");
+        }
+
+        // multipart 请求不做 request mutation（避免丢失请求体），直接透传
+        String contentType = exchange.getRequest().getHeaders().getFirst(HttpHeaders.CONTENT_TYPE);
+        if (contentType != null && contentType.contains("multipart/form-data")) {
+            return chain.filter(exchange);
         }
 
         // 向请求头注入用户信息，传递给下游微服务

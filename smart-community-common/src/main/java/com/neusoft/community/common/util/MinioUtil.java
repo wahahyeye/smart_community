@@ -60,7 +60,7 @@ public class MinioUtil {
                     .contentType(file.getContentType())
                     .build());
         } catch (Exception e) {
-            e.printStackTrace();
+            throw new RuntimeException("MinIO 文件上传失败: " + e.getMessage(), e);
         }
     }
 
@@ -91,17 +91,29 @@ public class MinioUtil {
     }
 
     public void download(HttpServletResponse response, String fileName) {
+        writeToResponse(response, fileName, false);
+    }
+
+    /**
+     * 预览文件（内联显示，用于 img 标签加载图片）
+     */
+    public void preview(HttpServletResponse response, String fileName) {
+        writeToResponse(response, fileName, true);
+    }
+
+    private void writeToResponse(HttpServletResponse response, String fileName, boolean inline) {
         InputStream in = null;
         try {
             StatObjectResponse stat = minioClient.statObject(
                     StatObjectArgs.builder().bucket(configuration.getBucketName()).object(fileName).build());
             response.setContentType(stat.contentType());
-            response.setHeader("Content-Disposition", "attachment;filename=" + URLEncoder.encode(fileName, "UTF-8"));
+            String disposition = inline ? "inline" : "attachment;filename=" + URLEncoder.encode(fileName, "UTF-8");
+            response.setHeader("Content-Disposition", disposition);
             in = minioClient.getObject(
                     GetObjectArgs.builder().bucket(configuration.getBucketName()).object(fileName).build());
             IOUtils.copy(in, response.getOutputStream());
         } catch (Exception e) {
-            e.printStackTrace();
+            throw new RuntimeException("文件读取失败: " + e.getMessage(), e);
         } finally {
             if (in != null) {
                 try { in.close(); } catch (IOException e) { e.printStackTrace(); }

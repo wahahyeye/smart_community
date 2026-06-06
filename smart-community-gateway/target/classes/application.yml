@@ -67,6 +67,8 @@ spring:
             - Path=/api/file/**
           filters:
             - StripPrefix=1
+  codec:
+    max-in-memory-size: 10MB
 
 # JWT 配置
 jwt:
