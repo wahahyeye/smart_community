@@ -3,16 +3,16 @@ server:
 
 spring:
   config:
-      import: nacos:localhost:8848
+      import: nacos:nacos:8848
   application:
     name: smart-community-gateway
   cloud:
     nacos:
       discovery:
-        server-addr: localhost:8848
+        server-addr: nacos:8848
         namespace: public
       config:
-#        server-addr: localhost:8848
+        server-addr: nacos:8848
         file-extension: yaml
     gateway:
       discovery:
@@ -70,6 +70,12 @@ spring:
   codec:
     max-in-memory-size: 10MB
 
+minio:
+  endpoint: http://minio:9000
+  access-key: admin123
+  secret-key: admin123
+  bucket-name: smart-community
+
 # JWT 配置
 jwt:
   secret: YWJjZGVmZ2hpamtsbW5vcHFyc3R1dnd4eXoxMjM0NTY3ODkwYWJjZGVmZw==
@@ -77,7 +83,7 @@ jwt:
 
 # Redis 配置
 spring.data.redis:
-  host: localhost
+  host: redis
   port: 6379
   password:
   database: 0
